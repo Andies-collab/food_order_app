@@ -1,0 +1,221 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title>Food Menu</title>
+    <style>
+        
+        body {
+            font-family: Arial, sans-serif;
+            background-color: #f5f5f5;
+            margin: 0;
+            padding: 0;
+        }
+        h1 {
+            text-align: center;
+            padding: 20px 0;
+            background-color: #ff6b6b;
+            color: white;
+            margin: 0;
+        }
+
+        /* Category navigation at top */
+        .category-nav {
+            display: flex;
+            justify-content: center;
+            gap: 15px;
+            margin: 20px 0;
+            flex-wrap: wrap;
+        }
+        .category-btn {
+            padding: 10px 15px;
+            background-color: #ff6b6b;
+            color: white;
+            border-radius: 8px;
+            text-decoration: none;
+            font-weight: bold;
+            transition: transform 0.2s;
+        }
+        .category-btn:hover {
+            transform: scale(1.05);
+        }
+
+        /* Messages */
+        .messages {
+            max-width: 900px;
+            margin: 10px auto;
+            text-align: center;
+        }
+        .messages p {
+            background-color: #d4edda;
+            color: #155724;
+            padding: 12px 15px;
+            border-radius: 8px;
+            font-weight: bold;
+        }
+
+        /* Category section */
+        .category {
+            margin: 20px auto;
+            width: 90%;
+            max-width: 900px;
+            padding: 15px;
+            background-color: #fffaf0;
+            border-radius: 12px;
+            box-shadow: 0 2px 8px rgba(0,0,0,0.1);
+        }
+        .category h2 {
+            color: #ff6b6b;
+            border-bottom: 2px solid #ff6b6b;
+            padding-bottom: 5px;
+        }
+        ul {
+            list-style: none;
+            padding: 0;
+            display: flex;
+            flex-wrap: wrap;
+            gap: 15px;
+        }
+        li {
+            background-color: white;
+            padding: 10px;
+            border-radius: 10px;
+            flex: 1 1 calc(30% - 10px);
+            box-shadow: 0 2px 8px rgba(0,0,0,0.1);
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            min-width: 200px;
+            position: relative;
+        }
+        li img {
+            width: 150px;
+            height: 150px;
+            object-fit: cover;
+            border-radius: 10px;
+            margin-bottom: 10px;
+        }
+        li span {
+            font-weight: bold;
+            margin-bottom: 8px;
+            text-align: center;
+        }
+        li a {
+            display: inline-block;
+            text-align: center;
+            padding: 10px 15px;
+            background-color: #ff6b6b;
+            color: white;
+            border-radius: 8px;
+            font-weight: bold;
+            text-decoration: none;
+            transition: background-color 0.3s, transform 0.2s;
+        }
+        li a:hover {
+            background-color: #ff3b3b;
+            transform: scale(1.05);
+        }
+
+        /* Popular label */
+        .popular-label {
+            position: absolute;
+            top: 8px;
+            left: 8px;
+            background-color: #ff6b6b;
+            color: white;
+            padding: 5px 8px;
+            font-size: 0.8em;
+            border-radius: 5px;
+            font-weight: bold;
+        }
+
+        /* Responsive */
+        @media (max-width: 768px) {
+            li {
+                flex: 1 1 calc(45% - 10px);
+            }
+        }
+        @media (max-width: 480px) {
+            li {
+                flex: 1 1 100%;
+            }
+            .category-nav {
+                flex-direction: column;
+                gap: 10px;
+            }
+        }
+    </style>
+</head>
+<body>
+    {% load humanize %}
+
+    <h1>Food Menu</h1>
+    <div class="search-bar" style="text-align:center; margin:20px 0;">
+    <form method="get" action="{% url 'home' %}">
+        <input type="text" name="q" placeholder="Search for food..." 
+               style="padding:8px 12px; border-radius:5px; border:1px solid #ccc; width:200px;">
+        <select name="filter" style="padding:8px 12px; border-radius:5px; border:1px solid #ccc;">
+            <option value="">All</option>
+            <option value="vegetarian">Vegetarian</option>
+            <option value="budget">Budget-Friendly</option>
+        </select>
+        <button type="submit" style="padding:8px 12px; background-color:#ff6b6b; color:white; border:none; border-radius:5px;">Search</button>
+    </form>
+</div>
+
+
+    <!-- Category navigation buttons -->
+    <div class="category-nav">
+        {% for cat in foods.keys %}
+        <a href="#{{ cat|slugify }}" class="category-btn">{{ cat|title }}</a>
+        {% endfor %}
+    </div>
+
+    <!-- Success messages -->
+    {% if messages %}
+    <div class="messages">
+        {% for message in messages %}
+        <p>{{ message }}</p>
+        {% endfor %}
+    </div>
+    {% endif %}
+
+    <!-- Popular items section -->
+    {% if popular_foods %}
+    <div class="category" id="popular">
+        <h2>Popular Items</h2>
+        <ul>
+            {% for food in popular_foods %}
+            <li>
+                <span class="popular-label">Popular</span>
+                {% if food.image %}
+                <img src="{{ food.image.url }}" alt="{{ food.name }}">
+                {% endif %}
+                <span>{{ food.name }} - {{ food.price|intcomma }} TZS</span>
+                <a href="{% url 'place_order' food.id %}">Order</a>
+            </li>
+            {% endfor %}
+        </ul>
+    </div>
+    {% endif %}
+
+    <!-- All categories -->
+    {% for cat, items in foods.items %}
+    <div class="category" id="{{ cat|slugify }}">
+        <h2>{{ cat|title }}</h2>
+        <ul>
+            {% for food in items %}
+            <li>
+                {% if food.image %}
+                <img src="{{ food.image.url }}" alt="{{ food.name }}">
+                {% endif %}
+                <span>{{ food.name }} - Tsh{{ food.price }}</span>
+                <a href="{% url 'place_order' food.id %}">Order</a>
+            </li>
+            {% endfor %}
+        </ul>
+    </div>
+    {% endfor %}
+
+</body>
+</html>

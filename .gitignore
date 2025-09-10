@@ -1,0 +1,19 @@
+# Python cache files
+*.pyc
+__pycache__/
+
+# Virtual environment
+venv/
+
+# Database
+db.sqlite3
+
+# Django log files
+*.log
+
+# Media files (uploads)
+media/
+
+# OS files
+.DS_Store
+Thumbs.db
